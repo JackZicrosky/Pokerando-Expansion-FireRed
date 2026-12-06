@@ -14,6 +14,7 @@
 #include "main.h"
 #include "money.h"
 #include "overworld.h"
+#include "constants/heal_locations.h"
 #include "pokemon.h"
 #include "save.h"
 #include "script.h"
@@ -202,6 +203,8 @@ void RH_FlowSetup(void)
     for (i = 0; i < ARRAY_COUNT(c->items); i++)
         if (c->items[i])
             AddBagItem(c->items[i], c->itemQty[i] ? c->itemQty[i] : 1);
+    // the real game sets this on entering the player's room (skipped by the test start); whiting out needs it
+    SetLastHealLocationWarp(IS_FRLG ? HEAL_LOCATION_PALLET_TOWN : HEAL_LOCATION_OLDALE_TOWN);
     // every trainer counts as beaten, so none walks up and interrupts a field test
     for (i = TRAINER_FLAGS_START; i <= TRAINER_FLAGS_END; i++)
         FlagSet(i);

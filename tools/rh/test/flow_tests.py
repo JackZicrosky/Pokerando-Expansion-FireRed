@@ -143,15 +143,15 @@ def tests(FRLG, C):
         need(s['flymap'].cb2 in ('CB2_FlyMap', 'CB2_OpenFlyMap'), 'fly map not shown: ' + s['flymap'].cb2)
         need(s['after'].cb2 == 'CB2_Overworld', 'not in the field: ' + s['after'].cb2)
         need(s['after'].map != s['before'].map, 'did not fly anywhere: %s' % (s['after'].map,))
-    t('hm_kit_fly', dict(HM_SETUP, map=TOWN, pos=TOWN_POS, flags=['FLAG_VISITED_' + ('VIRIDIAN_CITY' if FRLG else 'LITTLEROOT_TOWN'),
-                                                                   'FLAG_VISITED_' + ('PALLET_TOWN' if FRLG else 'OLDALE_TOWN')]),
+    t('hm_kit_fly', dict(HM_SETUP, map=TOWN, pos=TOWN_POS, flags=(['FLAG_WORLD_MAP_VIRIDIAN_CITY', 'FLAG_WORLD_MAP_PALLET_TOWN'] if FRLG
+                                                                   else ['FLAG_VISITED_LITTLEROOT_TOWN', 'FLAG_VISITED_OLDALE_TOWN'])),
       ['@boot', '@probe before'] + open_bag() + use_key_item(0) + ['wait 120', '@probe flymap', '@shot flymap']
-      + P(*(['D' if not FRLG else 'U'] * 2), w=20) + ['@shot flysel'] + P('A', w=200) + ['@field 900', '@shot flown', '@probe after'], c_fly)
+      + P(*(['U'] * 3 if FRLG else ['D'] * 2), w=20) + ['@shot flysel'] + P('A', w=200) + ['@field 900', '@shot flown', '@probe after'], c_fly)
 
     @chk
     def c_surf(s):
         need(s['after'].avatarFlags & 8, 'not surfing: avatar flags %#x' % s['after'].avatarFlags)
-    surf_map = 'MAP_ROUTE1' if False else ('MAP_PALLET_TOWN' if FRLG else 'MAP_PETALBURG_CITY')
+    surf_map = 'MAP_CERULEAN_CITY' if FRLG else 'MAP_PETALBURG_CITY'
     t('hm_kit_surf', dict(HM_SETUP, map=surf_map, pos=(5, 5), find=('shore',)),
       ['@boot'] + field_after_boot() + walk('U', 4) + P('A', w=60) * 3 + ['wait 200', '@field 600']
       + walk('U', 20) + ['@shot surf', '@probe after'], c_surf)
@@ -170,7 +170,7 @@ def tests(FRLG, C):
         t('hm_kit_' + name, dict(HM_SETUP, map=mapname, pos=(5, 5), find=('below', gfx)), script + ['@shot ' + name, '@probe after'], c)
     obstacle('cut', 'MAP_CERULEAN_CITY' if FRLG else 'MAP_ROUTE103', 'OBJ_EVENT_GFX_CUTTABLE_TREE' + ('_FRLG' if FRLG else ''))
     obstacle('rocksmash', 'MAP_MT_EMBER_EXTERIOR' if FRLG else 'MAP_ROUTE111', 'OBJ_EVENT_GFX_BREAKABLE_ROCK' + ('_FRLG' if FRLG else ''))
-    obstacle('boulder', 'MAP_VICTORY_ROAD_1F' if FRLG else 'MAP_FIERY_PATH', 'OBJ_EVENT_GFX_PUSHABLE_BOULDER' + ('_FRLG' if FRLG else ''))
+    obstacle('boulder', 'MAP_MT_EMBER_EXTERIOR' if FRLG else 'MAP_FIERY_PATH', 'OBJ_EVENT_GFX_PUSHABLE_BOULDER' + ('_FRLG' if FRLG else ''))
 
     @chk
     def c_flash(s):
@@ -285,13 +285,13 @@ def tests(FRLG, C):
         need(a.map != s['start'].map, 'still on the route')
     t('whiteout', dict(party=[('SPECIES_MAGIKARP', 2, {'hp': 1, 'moves': ['MOVE_SPLASH']})], map=route, pos=(5, 5),
                        find=('grass',), settings={'enabled': 1, 'wild': 1, 'wildLevelModOn': 1, 'wildLevelMod': 100}),
-      grass_battle() + ['@probe start'] + P('A', w=40) * 60 + ['@field 2400', 'wait 30', '@shot whiteout', '@probe after'], c_whiteout)
+      grass_battle() + ['@probe start'] + P('A', w=40) * 160 + ['@field 2400', 'wait 30', '@shot whiteout', '@probe after'], c_whiteout)
 
     # ------------------------------------------------------------ Poke Mart purchase (randomized / progressive stock)
     @chk
     def c_mart(s):
         need(s['after'].money < s['before'].money, 'nothing bought (money %d -> %d)' % (s['before'].money, s['after'].money))
-    mart = 'MAP_VIRIDIAN_CITY_MART' if FRLG else 'MAP_OLDALE_TOWN_MART'
+    mart = 'MAP_PEWTER_CITY_MART' if FRLG else 'MAP_OLDALE_TOWN_MART'
     clerk = 'OBJ_EVENT_GFX_CLERK' if not FRLG else 'OBJ_EVENT_GFX_CLERK_FRLG' if 'OBJ_EVENT_GFX_CLERK_FRLG' in C.raw else 'OBJ_EVENT_GFX_CLERK'
     t('mart_buy', dict(party=[('SPECIES_PIDGEY', 10)], map=mart, pos=(4, 3) if FRLG else (3, 3), money=50000),
       ['@boot', '@probe before'] + walk('L', 1) + ['@shot mart0'] + P('A', w=60) + P('A', w=60) + ['@shot mart1']

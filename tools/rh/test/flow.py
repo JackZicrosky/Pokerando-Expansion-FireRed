@@ -4,6 +4,7 @@
 # script and checks gRhFlowProbe snapshots (screen callbacks, map, party, items, flags, vars...).
 # Usage (WSL, from the repo root): python3 tools/rh/test/flow.py firered|emerald [test-name-substring ...]
 import os, re, struct, subprocess, sys
+sys.setrecursionlimit(50000)
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', '..'))
 OUT = os.path.join(ROOT, 'build', 'flow')

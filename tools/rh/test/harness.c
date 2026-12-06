@@ -36,7 +36,7 @@ int main(int argc,char**argv){
     else if(!strcmp(cmd,"repeat")){ /* repeat KEYS count : press each with 20 frame gap */ int m=keymask(a);for(int j=0;j<n;j++){core->setKeys(core,m);for(int i=0;i<4;i++)core->runFrame(core);core->setKeys(core,0);for(int i=0;i<16;i++)core->runFrame(core);}}
     else if(!strcmp(cmd,"prof")){ /* prof STEPS: sample PC every 997 instructions, print raw samples */
       long st=atol(a); struct ARMCore* cpu=core->cpu; FILE* o=fopen("prof.txt","w");
-      for(long i=0;i<st;i++){core->step(core); if(i%997==0) fprintf(o,"%08x\n",cpu->gprs[15]);} fclose(o);}
+      for(long i=0;i<st;i++){core->step(core); if(i%997==0) fprintf(o,"%08x %08x\n",cpu->gprs[15],cpu->gprs[14]);} fclose(o);}
     else if(!strcmp(cmd,"shot")) shot(a);
     else if(!strcmp(cmd,"until")||!strcmp(cmd,"untilne")){ /* until ADDR(hex) VALUE(hex) MAXFRAMES : run frames until the u32 at ADDR (==|!=) VALUE; prints "until ok N" or "until timeout" */
       unsigned long ad=strtoul(a,0,16); uint32_t v=strtoul(b3,0,16); long mx=0; sscanf(line,"%*s %*s %*s %ld",&mx); int ne=!strcmp(cmd,"untilne"); long f=0;
