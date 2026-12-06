@@ -285,7 +285,7 @@ def tests(FRLG, C):
         need(a.map != s['start'].map, 'still on the route')
     t('whiteout', dict(party=[('SPECIES_MAGIKARP', 2, {'hp': 1, 'moves': ['MOVE_SPLASH']})], map=route, pos=(5, 5),
                        find=('grass',), settings={'enabled': 1, 'wild': 1, 'wildLevelModOn': 1, 'wildLevelMod': 100}),
-      grass_battle() + ['@probe start'] + P('A', w=40) * 160 + ['@field 2400', 'wait 30', '@shot whiteout', '@probe after'], c_whiteout)
+      grass_battle() + ['@probe start'] + P('A', w=40) * 160 + P('B', w=40) * 15 + ['@field 2400', 'wait 30', '@shot whiteout', '@probe after'], c_whiteout)
 
     # ------------------------------------------------------------ Amulet Coin + Luck Incense stack (x2 each, x4 both)
     @chk
