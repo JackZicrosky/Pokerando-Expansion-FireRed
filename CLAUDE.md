@@ -419,6 +419,17 @@ Romhack items (in `include/constants/items.h`, after the Mega Stones):
   - Key items order in a fresh game: HM Kit, Randomizer Settings, Infinite Candy, Healing Kit.
 - **Look at the screenshots yourself** (Read the PNG) before claiming something works.
 
+### 5b2. Full automated run (since 2026-12-06)
+- `bash tools/rh/test/full_run.sh firered|emerald` (in WSL, any folder): self-test on pools 0/1/2, then every
+  feature flow test. Prints `SELFTEST POOL n: TOTAL FAILS 0` ×3 and `FLOW: TOTAL 45 tests, 0 FAILED`. ~6 min/game.
+- Flow tests = `tools/rh/test/flow_tests.py` driven by `flow.py` (scenario poked into `gRhFlowCfg`, state read from
+  `gRhFlowProbe`, both in `src/rh_flowtest.c`, debug + `RH_FLOW` only). One game: `bash tools/rh/test/mk_flow.sh GAME`
+  then `python3 tools/rh/test/flow.py GAME [name filters]`; `TRACE=1` saves a screenshot after every key press in
+  `build/flow/trace/<test>/`. Spot finder kinds: shore, below <object gfx> (map templates), grass, floor.
+- Pitfalls: the RNG is seeded from the real-time clock, so NPC walks / wild encounters differ per run (use Repel,
+  retries); trainers are all marked beaten in flow setups; the start menu remembers its cursor; the respawn point
+  must be set (the real game sets it in the player's room); `git` doesn't work inside WSL in the Emerald worktree.
+
 ### 5c. Release checklist (every version)
 1. `git checkout include/config/rh_test.h`, then `make firered RELEASE=1 -j8`.
 2. Create the BPS against the clean ROM:
