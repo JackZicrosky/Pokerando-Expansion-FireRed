@@ -1619,8 +1619,18 @@ void ItemUseOutOfBattle_HMKit(u8 taskId)
 {
     if (gMapHeader.cave == TRUE && !FlagGet(FLAG_SYS_USE_FLASH) && RH_HMKitCovers(FIELD_MOVE_FLASH))
     {
+        // not SetUpItemUseOnFieldCallback: its callback table has no ITEM_USE_BAG_MENU entry (read past the end)
         sItemUseOnFieldCB = ItemUseOnFieldCB_HMKitFlash;
-        SetUpItemUseOnFieldCallback(taskId);
+        if (!gTasks[taskId].tUsingRegisteredKeyItem)
+        {
+            gFieldCallback = FieldCB_UseItemOnField;
+            gBagMenu->newScreenCallback = CB2_ReturnToField;
+            Task_FadeAndCloseBagMenu(taskId);
+        }
+        else
+        {
+            sItemUseOnFieldCB(taskId);
+        }
     }
     else if (!gTasks[taskId].tUsingRegisteredKeyItem && RH_HMKitCovers(FIELD_MOVE_FLY)
           && Overworld_MapTypeAllowsTeleportAndFly(gMapHeader.mapType))
