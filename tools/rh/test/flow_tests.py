@@ -151,9 +151,13 @@ def tests(FRLG, C):
     @chk
     def c_surf(s):
         need(s['after'].avatarFlags & 8, 'not surfing: avatar flags %#x' % s['after'].avatarFlags)
+    REPEL = {'VAR_REPEL_STEP_COUNT': 250}   # a lv50 lead: no wild Pokemon while surfing
+    def surf_attempt():
+        # face the water, answer the prompt; B closes whatever a wandering NPC may have started (run twice)
+        return walk('U', 4) + P('A', w=60) * 3 + ['wait 200'] + P('B', w=30) * 3
     surf_map = 'MAP_CERULEAN_CITY' if FRLG else 'MAP_PETALBURG_CITY'
-    t('hm_kit_surf', dict(HM_SETUP, map=surf_map, pos=(5, 5), find=('shore',)),
-      ['@boot'] + field_after_boot() + walk('U', 4) + P('A', w=60) * 3 + ['wait 200', '@field 600']
+    t('hm_kit_surf', dict(HM_SETUP, map=surf_map, pos=(5, 5), find=('shore',), vars=REPEL),
+      ['@boot'] + field_after_boot() + surf_attempt() * 2 + ['@field 600']
       + walk('U', 20) + ['@shot surf', '@probe after'], c_surf)
 
     def obstacle(name, mapname, gfx):
@@ -349,8 +353,8 @@ def tests(FRLG, C):
             need(s['surf'].avatarFlags & 8, 'not surfing (avatar flags %#x)' % s['surf'].avatarFlags)
             need(s['end'].frame > s['surf'].frame, 'game froze')
         t('player_pack_%02d' % pack, dict(HM_SETUP, map=surf_map, pos=(5, 5), find=('shore',),
-                                          settings={'fullHMCompat': 1, 'playerGraphics': pack}, flags=['FLAG_SYS_B_DASH']),
+                                          settings={'fullHMCompat': 1, 'playerGraphics': pack}, flags=['FLAG_SYS_B_DASH'], vars=REPEL),
           ['@boot'] + field_after_boot() + walk('D', 3) + ['@shot pk%02d_walk' % pack, '@probe walk'] + ['press BD 16', 'wait 1', '@shot pk%02d_run' % pack]
-          + ['wait 20'] + walk('U', 56) + P('A', w=60) * 3 + ['wait 200', '@field 600'] + walk('U', 20)
+          + ['wait 20'] + walk('U', 56) + surf_attempt() * 2 + ['@field 600'] + walk('U', 20)
           + ['@shot pk%02d_surf' % pack, '@probe surf', 'wait 60', '@probe end'], c_pack)
     return T
