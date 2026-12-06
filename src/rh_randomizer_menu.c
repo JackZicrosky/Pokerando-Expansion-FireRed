@@ -1719,7 +1719,7 @@ static void Task_OpenNaming(u8 taskId)
 // ---------------------------------------------------------------------------
 // Input
 // ---------------------------------------------------------------------------
-static void MainCB2(void)
+static void RhMenu_MainCB2(void)
 {
     RunTasks();
     AnimateSprites();
@@ -2186,7 +2186,7 @@ void CB2_InitRandomizerMenu(void)
         CreateTask(Task_FadeIn, 0);
         BeginNormalPaletteFade(PALETTES_ALL, 0, 16, 0, RGB_BLACK);
         SetVBlankCallback(VBlankCB);
-        SetMainCallback2(MainCB2);
+        SetMainCallback2(RhMenu_MainCB2);
         return;
     }
 }

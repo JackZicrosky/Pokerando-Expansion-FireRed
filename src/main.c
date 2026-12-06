@@ -25,6 +25,12 @@
 #include "trainer_hill.h"
 #include "test_runner.h"
 #include "constants/rgb.h"
+#ifndef RELEASE
+#include "config/rh_test.h"
+#endif
+#if !defined(RELEASE) && defined(RH_FLOW)
+void RH_FlowProbe(void);   // rh_flowtest.c (feature flow tests)
+#endif
 
 static void VBlankIntr(void);
 static void HBlankIntr(void);
@@ -177,6 +183,9 @@ static void UpdateLinkAndCallCallbacks(void)
 {
     if (!HandleLinkConnection())
         CallCallbacks();
+#if !defined(RELEASE) && defined(RH_FLOW)
+    RH_FlowProbe();
+#endif
 }
 
 static void InitMainCallbacks(void)

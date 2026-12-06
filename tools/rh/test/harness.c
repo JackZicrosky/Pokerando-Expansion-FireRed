@@ -29,7 +29,7 @@ int main(int argc,char**argv){
   core->reset(core);
   FILE* sc=fopen(argv[2],"r"); char line[512];
   while(fgets(line,sizeof line,sc)){
-    char cmd[32],a[256],b3[64]; int n=0; a[0]=0; b3[0]=0; int k=sscanf(line,"%31s %255s %63s",cmd,a,b3); n=strtol(b3,0,!strcmp(cmd,"peekp")?16:10);
+    char cmd[32],a[256],b3[1024]; int n=0; a[0]=0; b3[0]=0; int k=sscanf(line,"%31s %255s %1023s",cmd,a,b3); n=strtol(b3,0,!strcmp(cmd,"peekp")?16:10);
     if(k<1||cmd[0]=='#') continue;
     if(!strcmp(cmd,"wait")){int f=atoi(a);for(int i=0;i<f;i++)core->runFrame(core);}
     else if(!strcmp(cmd,"press")){int m=keymask(a);if(n<=0)n=4;core->setKeys(core,m);for(int i=0;i<n;i++)core->runFrame(core);core->setKeys(core,0);for(int i=0;i<6;i++)core->runFrame(core);}
@@ -38,6 +38,12 @@ int main(int argc,char**argv){
       long st=atol(a); struct ARMCore* cpu=core->cpu; FILE* o=fopen("prof.txt","w");
       for(long i=0;i<st;i++){core->step(core); if(i%997==0) fprintf(o,"%08x\n",cpu->gprs[15]);} fclose(o);}
     else if(!strcmp(cmd,"shot")) shot(a);
+    else if(!strcmp(cmd,"until")||!strcmp(cmd,"untilne")){ /* until ADDR(hex) VALUE(hex) MAXFRAMES : run frames until the u32 at ADDR (==|!=) VALUE; prints "until ok N" or "until timeout" */
+      unsigned long ad=strtoul(a,0,16); uint32_t v=strtoul(b3,0,16); long mx=0; sscanf(line,"%*s %*s %*s %ld",&mx); int ne=!strcmp(cmd,"untilne"); long f=0;
+      for(;f<mx;f++){uint32_t c=core->busRead32(core,ad); if(ne?(c!=v):(c==v))break; core->runFrame(core);} printf(f<mx?"until ok %ld\n":"until timeout %ld\n",f); fflush(stdout);}
+    else if(!strcmp(cmd,"pokes")){ /* pokes ADDR(hex) HEXBYTES : write bytes */ unsigned long ad=strtoul(a,0,16); for(int i=0;b3[i]&&b3[i+1];i+=2){unsigned v; sscanf(b3+i,"%2x",&v); core->busWrite8(core,ad+i/2,v);} }
+    else if(!strcmp(cmd,"hex")){ /* hex ADDR(hex) LEN : print bytes as hex on one line */ unsigned long ad=strtoul(a,0,16); int len=atoi(b3); printf("hex %08lx ",ad); for(int i=0;i<len;i++)printf("%02x",core->busRead8(core,ad+i)); printf("\n"); fflush(stdout);}
+    else if(!strcmp(cmd,"echo")){ printf("%s",line+5); fflush(stdout);}
     else if(!strcmp(cmd,"peek32")){unsigned long ad=strtoul(a,0,16);printf("%08lx=%08x\n",ad,core->busRead32(core,ad));}
     else if(!strcmp(cmd,"dumpstr")){ /* dumpstr ADDR(hex)|*PTR MAXLEN : print ASCII until NUL */ unsigned long ad; if(a[0]=='*'){ad=core->busRead32(core,strtoul(a+1,0,16));} else ad=strtoul(a,0,16);int mx=atoi(b3);for(int i=0;i<mx;i++){int c=core->busRead8(core,ad+i);if(!c)break;putchar(c);}putchar('\n');fflush(stdout);}
     else if(!strcmp(cmd,"dump")){ /* dump ADDR(hex) LEN FILE : raw bytes; ADDR may be *PTR to deref */ unsigned long ad; if(a[0]=='*'){ad=core->busRead32(core,strtoul(a+1,0,16));} else ad=strtoul(a,0,16); int len=atoi(b3); char fn[256]; sscanf(line,"%*s %*s %*s %255s",fn); FILE* o=fopen(fn,"wb"); for(int i=0;i<len;i++) fputc(core->busRead8(core,ad+i),o); fclose(o);}
