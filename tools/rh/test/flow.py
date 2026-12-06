@@ -216,7 +216,7 @@ def parse_probe(h, sc):
     s['vars'] = {v: vals[i] for i, v in enumerate(sc.get('probeVars', []))}
     s['settingsHash'], s['enemySpecies'], s['flashLevel'] = struct.unpack_from('<IHH', b, 108)
     s['uiTheme'], s['playerGraphics'], s['saveStatus'], s['gender'] = b[116], b[117], b[118], b[119]
-    s['seed'], s['controlsLocked'], s['frontObjGfx'] = struct.unpack_from('<IIH', b, 120)
+    s['seed'], s['controlsLocked'], s['frontObjGfx'], s['moneyMult'] = struct.unpack_from('<IIHB', b, 120)
     s['map'] = (s['mapGroup'], s['mapNum'])
     return s
 

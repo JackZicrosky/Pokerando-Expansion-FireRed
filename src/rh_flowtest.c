@@ -71,7 +71,7 @@ struct RhFlowProbe
     u8 uiTheme, playerGraphics, saveStatus, gender;
     u32 seed;
     u32 controlsLocked;          // own word: the driver waits on it
-    u16 frontObjGfx, pad;        // graphics id of the object the player faces (0xFFFF = none)
+    u16 frontObjGfx; u8 moneyMult, pad;       // graphics id of the object the player faces (0xFFFF = none)
 };
 
 EWRAM_DATA struct RhFlowCfg gRhFlowCfg = {0};
@@ -280,6 +280,7 @@ void RH_FlowProbe(void)
         GetXYCoordsOneStepInFrontOfPlayer(&fx, &fy);
         id = GetObjectEventIdByXY(fx, fy);
         p->frontObjGfx = (id < OBJECT_EVENTS_COUNT) ? gObjectEvents[id].graphicsId : 0xFFFF;
+        p->moneyMult = (gMain.inBattle && gBattleStruct != NULL) ? gBattleStruct->moneyMultiplier : 0;
     }
     p->uiTheme = S->uiTheme;
     p->playerGraphics = S->playerGraphics;

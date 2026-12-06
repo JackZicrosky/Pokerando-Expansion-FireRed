@@ -287,6 +287,33 @@ def tests(FRLG, C):
                        find=('grass',), settings={'enabled': 1, 'wild': 1, 'wildLevelModOn': 1, 'wildLevelMod': 100}),
       grass_battle() + ['@probe start'] + P('A', w=40) * 160 + ['@field 2400', 'wait 30', '@shot whiteout', '@probe after'], c_whiteout)
 
+    # ------------------------------------------------------------ Amulet Coin + Luck Incense stack (x2 each, x4 both)
+    @chk
+    def c_prize(s):
+        need(s['lead'].inBattle, 'no battle')
+        need(s['lead'].moneyMult == 2, 'Amulet Coin lead: prize x%d (expected x2)' % s['lead'].moneyMult)
+        need(s['switched'].species[0] == C['SPECIES_PIDGEOT'] or s['switched'].moneyMult == 4,
+             'switch did not happen')
+        need(s['switched'].moneyMult == 4, 'Amulet Coin + Luck Incense: prize x%d (expected x4)' % s['switched'].moneyMult)
+    t('prize_money_stacking', dict(party=[('SPECIES_MEW', 50, {'item': 'ITEM_AMULET_COIN'}),
+                                          ('SPECIES_PIDGEOT', 50, {'item': 'ITEM_LUCK_INCENSE'})],
+                                   map=route, pos=(5, 5), find=('grass',), settings={'enabled': 1, 'wild': 1}),
+      grass_battle() + ['wait 200'] + P('B', w=60) * 6 + ['@shot prize_menu', '@probe lead'] + P('D', w=20) + P('A', w=120)
+      + P('R', w=30) + P('A', w=60) + P('A', w=200) + P('B', w=60) * 4 + ['@shot prize_switch', '@probe switched'], c_prize)
+
+    # ------------------------------------------------------------ Infinitely Reusable TMs
+    def c_tm(reusable):
+        @chk
+        def c(s):
+            need(s['after']['items']['ITEM_TM06'] == (1 if reusable else 0),
+                 'TM count %d after teaching (reusable=%d)' % (s['after']['items']['ITEM_TM06'], reusable))
+        return c
+    for reusable in (1, 0):
+        t('tm_reusable_%d' % reusable, dict(party=[('SPECIES_MEW', 5)], items=['ITEM_TM06'], settings={'reusableTMs': reusable},
+                                           probeItems=['ITEM_TM06']),
+          ['@boot'] + open_bag() + P('L', w=30) * 3 + ['@shot tm_pocket'] + P('A', w=30) + P('A', w=90) + P('A', w=60) * 3
+          + ['@shot tm_party'] + P('A', w=90) + P('A', w=60) * 6 + ['@shot tm_done', '@probe after'], c_tm(reusable))
+
     # ------------------------------------------------------------ Poke Mart purchase (randomized / progressive stock)
     @chk
     def c_mart(s):
