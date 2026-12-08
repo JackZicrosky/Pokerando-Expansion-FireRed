@@ -8,7 +8,8 @@ import os
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 FIRE_RED = os.path.dirname(ROOT)                     # the project lives in ...\Fire Red\source
 OUT = os.path.join(ROOT, "build", "release")
-REPO_URL = "https://github.com/JackZicrosky/Pokemon-FireRed-Randomizer-with-every-Pokemon-Early-Access-"
+REPO_URL = "https://github.com/JackZicrosky/Pokerando-Expansion-FireRed"
+NAME = "Pokérando Expansion FireRed"   # the romhack's name since v0.7.6 (was "FireRed Expansion Randomizer")
 
 CHANGES = {
     "0.1": "First release: the in-game randomizer at New Game (first FVX-style option set), plus the base game changes (all 1025 Pokémon, evolution-item sellers, Celadon Dept. Store, herb shop, Safari Zone generation selector, Mom gives the Mega Ring and Z-Power Ring).",
@@ -26,6 +27,7 @@ CHANGES = {
     "0.7.3": "UI Theme restyle (the Default theme is unchanged): the Randomizer theme follows the randomizer screen's colors with purple highlights (party selector, chosen options, bag arrows and pocket dot, naming screen, summary page dot); AMOLED goes true black with red and white highlights (Poke Ball bag icon and Pokedex background, red battle cursors, white START / SELECT); lighter grey text and PP numbers, colored text kept; dark battle surroundings and menus; visible party genders; readable Pokedex labels; white BADGES label and numbers on the Trainer Card. v0.6 / v0.7 saves keep working.",
     "0.7.4": "Fix: \"Change Impossible Evos\" now turns the trade evolutions of Kadabra, Machoke, Graveler, Haunter, Boldore, Gurdurr, Phantump and Pumpkaboo into level-up evolutions (before, they could still only evolve with a Linking Cord). v0.6 / v0.7 saves keep working.",
     "0.7.5": "Lucoa gets all-new sprites (overworld and battle pictures); the Healing Kit heals without any text box; the HM Kit message no longer flashes a broken box at the end; UI Theme fixes for AMOLED / Randomizer: white text in the PC boxes and on the whiteout screen, visible PC gender symbol, and an even overworld text box in the Randomizer theme. v0.6 / v0.7 saves keep working.",
+    "0.7.6": "New name: Pokérando Expansion FireRed (was FireRed Expansion Randomizer). Fix: using the HM Kit from the bag in a dark cave now uses Flash and lights the cave (before, it reopened the Start menu and the cave stayed dark). Every feature was re-tested with a new automated test run. v0.6 / v0.7 saves keep working.",
 }
 SAVES = {"0.1": "Start a new game.", "0.2": "Start a new game (v0.1 saves don't carry over).",
          "0.6": "Start a new game (saves from older versions don't carry over).",
@@ -35,7 +37,14 @@ SAVES = {"0.1": "Start a new game.", "0.2": "Start a new game (v0.1 saves don't 
          "0.7.2": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older.",
          "0.7.3": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older.",
          "0.7.4": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older.",
-         "0.7.5": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older."}
+         "0.7.5": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older.",
+         "0.7.6": "v0.6 and v0.7 saves keep working; start a new game if you come from v0.5.2 or older."}
+
+
+def patch_name(v):
+    """the .bps file name as uploaded (GitHub turns spaces into dots); renamed in v0.7.6"""
+    old = tuple(int(x) for x in v.split(".")) < (0, 7, 6)
+    return ("FireRed Expansion Randomizer" if old else NAME) + f" v{v}.bps"
 
 # Lines written to the owner that shouldn't appear in public READMEs.
 TEXT_SUBS = [
@@ -73,7 +82,7 @@ def notes(v, latest):
     # GitHub turns spaces in uploaded file names into dots.
     return f"""{top}
 
-**FireRed Expansion Randomizer v{v}** (early access / test build)
+**{NAME} v{v}** (early access / test build)
 
 Pokémon FireRed with all 1025 Pokémon, forms, Megas and Z-Moves, plus an in-game randomizer based on the Universal Pokémon Randomizer FVX. See the [project page]({REPO_URL}#readme) for the full feature list.
 
@@ -84,7 +93,7 @@ The full details are in `README.v{v}.txt` below.
 
 ### How to play
 1. Get a clean **Pokémon FireRed (USA) v1.0** ROM that you dumped yourself (SHA-1 `dd5945db9b930750cb39d00c84da8571feebf417`). No ROM is included.
-2. Download **`FireRed.Expansion.Randomizer.v{v}.bps`** below and apply it with [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/): pick the ROM, pick the `.bps`, then click **Apply patch**. Floating IPS (Flips) also works.
+2. Download **`{patch_name(v).replace('é', 'e').replace(' ', '.')}`** below and apply it with [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/): pick the ROM, pick the `.bps`, then click **Apply patch**. Floating IPS (Flips) also works.
 3. Play the patched `.gba` in **mGBA** (recommended), with the save type on auto / Flash 128K. {SAVES.get(v, "")}
 """.rstrip() + "\n"
 

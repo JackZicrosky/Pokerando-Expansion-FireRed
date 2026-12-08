@@ -25,7 +25,10 @@
 - **Test everything** you change: the in-ROM self-test on 3 pools, plus emulator screenshots of the real
   flows (see §5). The owner once asked to "test every single setting to make sure they work", and that
   standard still applies.
-- **Latest released version: v0.7.5** (tag `v0.7.5`): new Lucoa sprites, Healing Kit without a message, HM Kit message
+- **Name (owner, 2026-12-08): "Pokérando Expansion FireRed"**; all romhacks are "Pokérando Expansion [Game]", with é.
+  Repo renamed to https://github.com/JackZicrosky/Pokerando-Expansion-FireRed (the old URL redirects). From v0.7.6 the
+  files are `Pokérando Expansion FireRed vX.bps`, uploaded to GitHub as the ASCII copy `Pokerando.Expansion.FireRed.vX.bps`.
+- **Latest released version: v0.7.6** (tag `v0.7.6`): new name + HM Kit Flash-from-the-bag fix. Before that: v0.7.5 (tag `v0.7.5`): new Lucoa sprites, Healing Kit without a message, HM Kit message
   waits for a button at the end, AMOLED/Randomizer PC + whiteout text and PC gender colours, Randomizer message box ring.
 - **Never change the Default UI theme** (owner: "DO NOT EVER CHANGE THE DEFAULT THEMES!!!"). Only Randomizer / AMOLED.
 
